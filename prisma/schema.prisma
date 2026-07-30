@@ -1,0 +1,221 @@
+// Prisma schema — Marketplace P2P BTC <-> Productos (MVP simulado)
+// El BTC es simulado: todos los montos en satoshis viven en Wallet.balanceSats/lockedSats.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ListingKind {
+  PHYSICAL
+  DIGITAL
+}
+
+enum Currency {
+  USD
+  ARS
+}
+
+enum ListingStatus {
+  OPEN
+  MATCHED
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+enum OrderStatus {
+  LOCKED
+  SHIPPED
+  DELIVERED
+  RELEASED
+  DISPUTED
+  REFUNDED
+  CANCELLED
+}
+
+enum EscrowTxType {
+  LOCK
+  RELEASE
+  REFUND
+  DEV_TOPUP
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+}
+
+enum DisputeResolution {
+  RELEASED_TO_BUYER
+  REFUNDED_TO_SPENDER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         UserRole @default(USER)
+  ratingAvg    Float    @default(0)
+  ratingCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wallet          Wallet?
+  listings        Listing[]     @relation("SpenderListings")
+  ordersAsBuyer   Order[]       @relation("BuyerOrders")
+  ordersAsSpender Order[]       @relation("SpenderOrders")
+  disputesOpened  Dispute[]     @relation("DisputeOpener")
+  disputesResolved Dispute[]    @relation("DisputeResolver")
+  ratingsGiven    Rating[]      @relation("RatingFrom")
+  ratingsReceived Rating[]      @relation("RatingTo")
+  messages        Message[]
+}
+
+model Wallet {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceSats BigInt   @default(0)
+  lockedSats  BigInt   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  escrowTxFrom EscrowTx[] @relation("EscrowTxFrom")
+  escrowTxTo   EscrowTx[] @relation("EscrowTxTo")
+}
+
+model Listing {
+  id                 String        @id @default(cuid())
+  spenderId          String
+  spender            User          @relation("SpenderListings", fields: [spenderId], references: [id], onDelete: Cascade)
+  kind               ListingKind
+  title              String
+  description        String
+  productUrl         String?
+  amountFiat         Decimal       @db.Decimal(14, 2)
+  currency           Currency
+  priceBtcSnapshot   Decimal       @db.Decimal(20, 2) // 1 BTC en `currency` al momento del listing
+  amountSats         BigInt
+  status             ListingStatus @default(OPEN)
+  shippingCity       String?       // opcional para PHYSICAL: ciudad/país aproximados, visible en marketplace
+  shippingCountry    String?
+  expiresAt          DateTime
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  order Order?
+
+  @@index([status, kind, currency])
+  @@index([spenderId])
+}
+
+model Order {
+  id                       String       @id @default(cuid())
+  listingId                String       @unique
+  listing                  Listing      @relation(fields: [listingId], references: [id])
+  buyerId                  String
+  buyer                    User         @relation("BuyerOrders", fields: [buyerId], references: [id])
+  spenderId                String
+  spender                  User         @relation("SpenderOrders", fields: [spenderId], references: [id])
+  escrowSats               BigInt
+
+  status                   OrderStatus  @default(LOCKED)
+
+  // PHYSICAL: la dirección real de Bob se revela a Alice al hacer match.
+  shippingAddress          String?
+  shippingRecipientName    String?
+  trackingCarrier          String?
+  trackingCode             String?
+
+  // DIGITAL: payload cifrado (código, credencial). El cifrado es cliente-a-cliente.
+  digitalPayloadEncrypted  String?
+
+  shippedAt                DateTime?
+  deliveredAt              DateTime?
+  autoReleaseAt            DateTime?
+
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+
+  escrowTxs EscrowTx[]
+  dispute   Dispute?
+  ratings   Rating[]
+  messages  Message[]
+
+  @@index([status, autoReleaseAt])
+  @@index([buyerId])
+  @@index([spenderId])
+}
+
+model EscrowTx {
+  id            String       @id @default(cuid())
+  orderId       String?
+  order         Order?       @relation(fields: [orderId], references: [id])
+  type          EscrowTxType
+  fromWalletId  String?
+  fromWallet    Wallet?      @relation("EscrowTxFrom", fields: [fromWalletId], references: [id])
+  toWalletId    String?
+  toWallet      Wallet?      @relation("EscrowTxTo", fields: [toWalletId], references: [id])
+  sats          BigInt
+  memo          String?
+  createdAt     DateTime     @default(now())
+
+  @@index([orderId])
+  @@index([fromWalletId])
+  @@index([toWalletId])
+}
+
+model Dispute {
+  id           String             @id @default(cuid())
+  orderId      String             @unique
+  order        Order              @relation(fields: [orderId], references: [id])
+  openedById   String
+  openedBy     User               @relation("DisputeOpener", fields: [openedById], references: [id])
+  reason       String
+  status       DisputeStatus      @default(OPEN)
+  resolution   DisputeResolution?
+  resolvedById String?
+  resolvedBy   User?              @relation("DisputeResolver", fields: [resolvedById], references: [id])
+  resolutionNotes String?
+  createdAt    DateTime           @default(now())
+  resolvedAt   DateTime?
+}
+
+model Rating {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id])
+  fromUserId String
+  fromUser   User     @relation("RatingFrom", fields: [fromUserId], references: [id])
+  toUserId   String
+  toUser     User     @relation("RatingTo", fields: [toUserId], references: [id])
+  score      Int      // 1..5
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@unique([orderId, fromUserId])
+  @@index([toUserId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id])
+  fromUserId String
+  fromUser   User     @relation(fields: [fromUserId], references: [id])
+  body       String
+  createdAt  DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
