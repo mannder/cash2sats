@@ -50,8 +50,8 @@ const USERS: UserSeed[] = [
         description:
           "Noise cancelling, negros, sellados. Prefiero envío por Correo Argentino o MercadoEnvíos. Modelo exacto del link — no acepto otras variantes.",
         productUrl: "https://www.sony.com.ar/electronics/headband-headphones/wh-1000xm5",
-        amountFiat: 289,
-        currency: "USD",
+        amountFiat: 380_000,
+        currency: "ARS",
         shippingCity: "CABA",
         shippingCountry: "Argentina",
       },
@@ -61,8 +61,8 @@ const USERS: UserSeed[] = [
         description:
           "Color blanco/negro clásico. Talle 42 EU (US 9). Sellado en caja. Envío a Villa Urquiza.",
         productUrl: "https://www.nike.com/ar/t/air-max-90-shoes",
-        amountFiat: 130,
-        currency: "USD",
+        amountFiat: 170_000,
+        currency: "ARS",
         shippingCity: "CABA",
         shippingCountry: "Argentina",
       },
@@ -81,8 +81,8 @@ const USERS: UserSeed[] = [
         description:
           "Solo el body, sin lente. Color plateado. Nueva, sellada, con garantía oficial. Envío asegurado a Palermo.",
         productUrl: "https://fujifilm-x.com/global/products/cameras/x-t5/",
-        amountFiat: 1699,
-        currency: "USD",
+        amountFiat: 2_200_000,
+        currency: "ARS",
         shippingCity: "CABA",
         shippingCountry: "Argentina",
       },
@@ -92,8 +92,8 @@ const USERS: UserSeed[] = [
         description:
           "Sin publicidad, con luz cálida ajustable. En caja sellada. Cualquier variante negra.",
         productUrl: "https://www.amazon.com/dp/B09TMZKQR7",
-        amountFiat: 149,
-        currency: "USD",
+        amountFiat: 195_000,
+        currency: "ARS",
         shippingCity: "Rosario",
         shippingCountry: "Argentina",
       },
@@ -102,8 +102,8 @@ const USERS: UserSeed[] = [
         title: "Diseño de logo minimalista (freelance)",
         description:
           "Necesito un logo para mi marca de café de especialidad. Estilo minimal, blanco y negro, tipográfico. 3 propuestas iniciales y hasta 2 rondas de cambios. Entrega: SVG + PNG + guía de uso.",
-        amountFiat: 200,
-        currency: "USD",
+        amountFiat: 260_000,
+        currency: "ARS",
       },
     ],
   },
@@ -146,8 +146,8 @@ const USERS: UserSeed[] = [
         title: "Traducción ES→EN · hasta 2000 palabras",
         description:
           "Necesito traducir un pitch deck de startup del español al inglés técnico. Aprox 1500 palabras. Entrega en 48hs con versión editable en Google Docs.",
-        amountFiat: 80,
-        currency: "USD",
+        amountFiat: 105_000,
+        currency: "ARS",
       },
       {
         kind: "DIGITAL",
@@ -155,8 +155,8 @@ const USERS: UserSeed[] = [
         description:
           "Cuenta individual, no familiar. Podés regalarme la suscripción desde tu cuenta o pasarme código. Región Argentina o Chile.",
         productUrl: "https://www.spotify.com/ar/premium/",
-        amountFiat: 120,
-        currency: "USD",
+        amountFiat: 156_000,
+        currency: "ARS",
       },
       {
         kind: "PHYSICAL",
@@ -183,8 +183,8 @@ const USERS: UserSeed[] = [
         description:
           "Ryzen 7 PRO / 32GB / 1TB SSD. Nuevo, sellado. Modelo exacto del link. Envío a domicilio con seguro.",
         productUrl: "https://www.lenovo.com/ar/es/p/laptops/thinkpad/thinkpadt/thinkpad-t14-gen-4-14-inch-amd/len101t0084",
-        amountFiat: 1450,
-        currency: "USD",
+        amountFiat: 1_900_000,
+        currency: "ARS",
         shippingCity: "Córdoba",
         shippingCountry: "Argentina",
       },

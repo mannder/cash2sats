@@ -95,11 +95,11 @@ export default function NewListingForm() {
           <select
             id="currency"
             name="currency"
-            defaultValue="USD"
+            defaultValue="ARS"
             className="h-8 w-full px-3 rounded-lg border border-border bg-background text-sm"
           >
-            <option value="USD">USD</option>
             <option value="ARS">ARS</option>
+            <option value="USD">USD</option>
           </select>
         </div>
       </div>
